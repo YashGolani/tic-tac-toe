@@ -1,0 +1,42 @@
+{
+  "name": "multiplayer-tic-tac-toe",
+  "version": "2.0.0",
+  "description": "Multiplayer Tic Tac Toe. TypeScript backend (Express 5 + ws) with a React + Vite + TypeScript frontend. Server-authoritative game engine; REST for actions, WebSocket broadcasts, polling fallback.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c cyan,magenta \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "tsx watch server/index.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build": "npm run build:web && npm run build:server",
+    "build:web": "vite build --config web/vite.config.ts",
+    "build:server": "tsc -p tsconfig.server.json",
+    "prestart": "npm run build",
+    "start": "node dist/server/server/index.js",
+    "typecheck": "tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:e2e": "node tests/e2e/play.e2e.cjs && node tests/e2e/fallback.e2e.cjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^20.19.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@types/ws": "^8.18.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "concurrently": "^9.1.0",
+    "playwright-core": "^1.66.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tsx": "^4.19.0",
+    "typescript": "~5.9.3",
+    "vite": "^6.4.0"
+  }
+}
