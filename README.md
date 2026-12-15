@@ -1,17 +1,15 @@
 # Multiplayer Tic Tac Toe: TypeScript (React + Node)
 
-A real-time, two-player Tic Tac Toe game with a **server-authoritative game engine**. The backend owns all game state; the React frontend only sends player *intents* (`create`, `join`, `move cell #`) and renders the snapshots the server sends back. The client never sends, computes, or controls the board.
+A real-time, two-player Tic Tac Toe game with a **server-authoritative game engine**. The backend owns all game state; the React frontend only sends player _intents_ (`create`, `join`, `move cell #`) and renders the snapshots the server sends back. The client never sends, computes, or controls the board.
 
-| | |
-|---|---|
-| **Backend** | TypeScript on Node.js (≥20): Express 5 + `ws`, compiled with `tsc`, dev via `tsx` |
-| **Frontend** | TypeScript + **React 18** + **Vite 6** (no other runtime deps) |
-| **Shared** | `shared/protocol.ts`: wire types + constants imported by *both* sides |
-| **Transport** | REST for actions + WebSocket (read-only) broadcasts + automatic polling fallback |
-| **Tests** | 57 automated tests (`node --test` with `tsx`): engine, store, REST, WebSocket, plus optional Playwright browser E2E |
-| **Storage** | In-memory rooms with TTL sweeper |
-
-![Home screen](docs/screenshots/01-home.png)
+|               |                                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Backend**   | TypeScript on Node.js (≥20): Express 5 + `ws`, compiled with `tsc`, dev via `tsx`                                   |
+| **Frontend**  | TypeScript + **React 18** + **Vite 6** (no other runtime deps)                                                      |
+| **Shared**    | `shared/protocol.ts`: wire types + constants imported by _both_ sides                                               |
+| **Transport** | REST for actions + WebSocket (read-only) broadcasts + automatic polling fallback                                    |
+| **Tests**     | 57 automated tests (`node --test` with `tsx`): engine, store, REST, WebSocket, plus optional Playwright browser E2E |
+| **Storage**   | In-memory rooms with TTL sweeper                                                                                    |
 
 ---
 
@@ -28,18 +26,18 @@ The terminal then shows exactly one line with the URL to open:
   Tic Tac Toe is running at http://localhost:3000
 ```
 
-> **About "0.0.0.0"**: the server binds `0.0.0.0` by default, which is a *bind
-> address* meaning "all network interfaces", localhost included. The startup line
+> **About "0.0.0.0"**: the server binds `0.0.0.0` by default, which is a _bind
+> address_ meaning "all network interfaces", localhost included. The startup line
 > always shows the address you can click: `http://localhost:<port>`.
 
 ### Port & host options
 
-| Command | What it does |
-|---|---|
-| `npm start` | Binds `0.0.0.0:3000` → reachable at `localhost` **and** from your LAN |
-| `npm start -- --local` | Binds `127.0.0.1:3000` → this machine only (no firewall prompt on Windows) |
-| `npm start -- --port 4000` | Use a different port |
-| `PORT=4000 npm start` | Same, via environment variable (any OS) |
+| Command                    | What it does                                                               |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `npm start`                | Binds `0.0.0.0:3000` → reachable at `localhost` **and** from your LAN      |
+| `npm start -- --local`     | Binds `127.0.0.1:3000` → this machine only (no firewall prompt on Windows) |
+| `npm start -- --port 4000` | Use a different port                                                       |
+| `PORT=4000 npm start`      | Same, via environment variable (any OS)                                    |
 
 If the chosen port is already in use, the server **doesn't crash**: it prints a note and automatically tries the next port (3001, 3002, ...). The startup line shows the port it actually bound. `--port 0` asks the OS for any free port.
 
@@ -52,14 +50,14 @@ npm run dev        # tsx watch (API :3000) + vite dev server (:5173, proxies /ap
 
 ### All scripts
 
-| Script | What it does |
-|---|---|
-| `npm run dev` | Backend (`tsx watch`, :3000) + Vite dev server (:5173) together |
-| `npm run build` | `vite build` → `web/dist`, `tsc` → `dist/server` |
-| `npm start` | Build, then serve API + WebSocket + the built React app on one port (:3000) |
-| `npm test` | 57 unit + integration tests (`node --import tsx --test tests/*.test.ts`) |
-| `npm run typecheck` | Strict `tsc --noEmit` for both the server and web projects |
-| `npm run test:e2e` | Optional Playwright browser tests (see below) |
+| Script              | What it does                                                                |
+| ------------------- | --------------------------------------------------------------------------- |
+| `npm run dev`       | Backend (`tsx watch`, :3000) + Vite dev server (:5173) together             |
+| `npm run build`     | `vite build` → `web/dist`, `tsc` → `dist/server`                            |
+| `npm start`         | Build, then serve API + WebSocket + the built React app on one port (:3000) |
+| `npm test`          | 57 unit + integration tests (`node --import tsx --test tests/*.test.ts`)    |
+| `npm run typecheck` | Strict `tsc --noEmit` for both the server and web projects                  |
+| `npm run test:e2e`  | Optional Playwright browser tests (see below)                               |
 
 Environment variables: `PORT` (3000), `HOST` (0.0.0.0), `TTL_HOURS` (6), `SWEEP_SECONDS` (300), `WEB_DIST` (override built-frontend path). CLI flags (`--local`, `--host <addr>`, `--port <n>`) override env vars.
 
@@ -69,7 +67,7 @@ Environment variables: `PORT` (3000), `HOST` (0.0.0.0), `TTL_HOURS` (6), `SWEEP_
 
 **Another device on your LAN:** replace `localhost` in the invite link with your machine's LAN IP, e.g. `http://192.168.1.20:3000/#/g/7KQ2M9XA` (find it with `ipconfig` on Windows or `ifconfig`/`ip addr` on macOS/Linux). If it doesn't connect, your firewall may be blocking Node: allow it, or keep everything on one machine.
 
-*(In dev mode on :5173, invite links point at :5173 and Vite proxies API + WebSocket to :3000.)*
+_(In dev mode on :5173, invite links point at :5173 and Vite proxies API + WebSocket to :3000.)_
 
 ### Running the browser E2E tests (optional)
 
@@ -88,22 +86,22 @@ npm run test:e2e
 
 ## How the requirements are met
 
-| Requirement | Where / how |
-|---|---|
-| Create a new game room | **Create new game** → `POST /api/games`; creator is seated **X** |
-| Join via room ID or link | Home input accepts an 8-char code *or* a pasted invite URL; invite links use the `#/g/:roomId` hash route (server also redirects `/g/:roomId` → `/#/g/:roomId`); `POST /api/games/:roomId/join` |
-| Assigned as X or O | First seat = X, second = O, assigned by the server; shown in player chips and the "You" stat |
-| View the current board | `<Board>` renders the latest server snapshot (REST + WebSocket pushes) |
-| Make moves turn by turn | Cell click → `POST /api/games/:roomId/moves` with `{ cell }` only; server validates order |
-| See whose turn it is | Status banner ("Your turn, you are X" / "Opponent's turn: O is thinking…") + highlighted player chip |
-| See invalid move errors | Server rejects with a typed error (`NOT_YOUR_TURN`, `CELL_OCCUPIED`, `GAME_ALREADY_FINISHED`, …); the UI toasts the server's message. The client does **not** pre-validate rules: illegal attempts genuinely hit the server |
-| See the final result | `result: { outcome: 'win' \| 'draw', winner, winningLine }`; overlay + highlighted cells + a hand-drawn strike line across the three winning cells (SVG, measured from the real cell positions, so it is correct for rows, columns and diagonals at any board size) |
-| Restart after the game (same room) | Overlay button **Rematch in this room** → `POST /api/games/:roomId/restart`; board clears, seats and room id stay, the starter alternates each round |
-| Reset the current game | Header button **Reset** (seated players only, while playing) opens a confirmation dialog (**Reset this game?** with Cancel / Yes, reset; Escape or a backdrop click cancels, focus starts on Cancel) → same endpoint; board clears, the next round flips the starter |
-| Refresh and recover state | Seat token in `localStorage` per room; on load the client calls `POST …/join` with that token, an idempotent **rejoin** restoring seat, board, turn and result from the server |
-| Explain the transport choice | [Why REST + WebSocket + polling](#why-rest--websocket--polling) and `docs/HLD.md` |
-| Extra: spectators | A 3rd+ visitor gets a read-only live view (`you: null`) instead of an error |
-| Extra: sound | Synthesized Web Audio effects for placement, win, lose, draw, reset and invalid moves (no audio files); topbar toggle, persisted in `localStorage` |
+| Requirement                        | Where / how                                                                                                                                                                                                                                                          |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create a new game room             | **Create new game** → `POST /api/games`; creator is seated **X**                                                                                                                                                                                                     |
+| Join via room ID or link           | Home input accepts an 8-char code _or_ a pasted invite URL; invite links use the `#/g/:roomId` hash route (server also redirects `/g/:roomId` → `/#/g/:roomId`); `POST /api/games/:roomId/join`                                                                      |
+| Assigned as X or O                 | First seat = X, second = O, assigned by the server; shown in player chips and the "You" stat                                                                                                                                                                         |
+| View the current board             | `<Board>` renders the latest server snapshot (REST + WebSocket pushes)                                                                                                                                                                                               |
+| Make moves turn by turn            | Cell click → `POST /api/games/:roomId/moves` with `{ cell }` only; server validates order                                                                                                                                                                            |
+| See whose turn it is               | Status banner ("Your turn, you are X" / "Opponent's turn: O is thinking…") + highlighted player chip                                                                                                                                                                 |
+| See invalid move errors            | Server rejects with a typed error (`NOT_YOUR_TURN`, `CELL_OCCUPIED`, `GAME_ALREADY_FINISHED`, …); the UI toasts the server's message. The client does **not** pre-validate rules: illegal attempts genuinely hit the server                                          |
+| See the final result               | `result: { outcome: 'win' \| 'draw', winner, winningLine }`; overlay + highlighted cells + a hand-drawn strike line across the three winning cells (SVG, measured from the real cell positions, so it is correct for rows, columns and diagonals at any board size)  |
+| Restart after the game (same room) | Overlay button **Rematch in this room** → `POST /api/games/:roomId/restart`; board clears, seats and room id stay, the starter alternates each round                                                                                                                 |
+| Reset the current game             | Header button **Reset** (seated players only, while playing) opens a confirmation dialog (**Reset this game?** with Cancel / Yes, reset; Escape or a backdrop click cancels, focus starts on Cancel) → same endpoint; board clears, the next round flips the starter |
+| Refresh and recover state          | Seat token in `localStorage` per room; on load the client calls `POST …/join` with that token, an idempotent **rejoin** restoring seat, board, turn and result from the server                                                                                       |
+| Explain the transport choice       | [Why REST + WebSocket + polling](#why-rest--websocket--polling) and `docs/HLD.md`                                                                                                                                                                                    |
+| Extra: spectators                  | A 3rd+ visitor gets a read-only live view (`you: null`) instead of an error                                                                                                                                                                                          |
+| Extra: sound                       | Synthesized Web Audio effects for placement, win, lose, draw, reset and invalid moves (no audio files); topbar toggle, persisted in `localStorage`                                                                                                                   |
 
 ---
 
@@ -112,9 +110,9 @@ npm run test:e2e
 A **hybrid** of three transports, each used for what it is good at:
 
 1. **REST for actions: create / join / move.**
-   Every state *change* is a single request/response with an explicit outcome. The server returns the new authoritative snapshot (or a typed error + proper HTTP status: 400/401/403/404/409). Mutations are atomic (the store serialises them), APIs are curl-able, and if a move is rejected the client gets the reason synchronously.
+   Every state _change_ is a single request/response with an explicit outcome. The server returns the new authoritative snapshot (or a typed error + proper HTTP status: 400/401/403/404/409). Mutations are atomic (the store serialises them), APIs are curl-able, and if a move is rejected the client gets the reason synchronously.
 
-2. **WebSocket for live *broadcasts* (read-only).**
+2. **WebSocket for live _broadcasts_ (read-only).**
    When either player does anything, every subscriber of the room (both players, spectators) receives the new snapshot in milliseconds. The socket is deliberately **read-only**: it accepts only `subscribe` / `unsubscribe` / `ping`. State changes still go through REST, so there is exactly one mutation path and one set of validations. (A test proves no WebSocket message type can mutate state.)
 
 3. **Polling as an automatic fallback.**
@@ -122,7 +120,7 @@ A **hybrid** of three transports, each used for what it is good at:
 
 **Why not pure WebSocket?** You'd rebuild request/response correlation, retries and error semantics by hand, and lose curl-ability. **Why not pure polling?** 2 s latency and wasted load. The hybrid gives instant updates, clean error semantics and a safety net.
 
-**Source of truth.** All mutations happen inside `RoomStore` (single Node process, synchronous methods). Node's event loop makes each store method atomic with respect to concurrent requests: two racing moves cannot both succeed; the second sees the first's committed state and gets `NOT_YOUR_TURN`/`CELL_OCCUPIED`. The client stores no authoritative state: it keeps the last snapshot it was *told* and re-fetches on doubt.
+**Source of truth.** All mutations happen inside `RoomStore` (single Node process, synchronous methods). Node's event loop makes each store method atomic with respect to concurrent requests: two racing moves cannot both succeed; the second sees the first's committed state and gets `NOT_YOUR_TURN`/`CELL_OCCUPIED`. The client stores no authoritative state: it keeps the last snapshot it was _told_ and re-fetches on doubt.
 
 ```
 ┌──────────────────────────────┐        actions: POST create/join/move (intents only)        ┌──────────────────────────┐
@@ -226,31 +224,20 @@ tic-tac-toe/
 
 Base URL `http://localhost:3000`. All bodies JSON. Errors: `{ "error": { "code", "message" } }`. Exact types live in `shared/protocol.ts`.
 
-| Method | Path | Body / Header | Success | Purpose |
-|---|---|---|---|---|
-| `POST` | `/api/games` | (none) | `201 { roomId, token, mark:"X", game }` | Create room, become X |
-| `POST` | `/api/games/:roomId/join` | `X-Player-Token` optional (rejoin) | `200 { roomId, token, mark, rejoined, game }` | Join as O (or rejoin) |
-| `GET` | `/api/games/:roomId` | `X-Player-Token` optional | `200 { game }` | Current snapshot |
-| `POST` | `/api/games/:roomId/moves` | `X-Player-Token` + `{ "cell": 0-8 }` | `200 { game, move }` | Play a move |
-| `POST` | `/api/games/:roomId/restart` | `X-Player-Token` (seated player) | `200 { game }` | Reset mid-game or rematch in the same room |
-| `GET` | `/health` | (none) | `200 { ok, uptimeSec, rooms }` | Liveness |
+| Method | Path                         | Body / Header                        | Success                                       | Purpose                                    |
+| ------ | ---------------------------- | ------------------------------------ | --------------------------------------------- | ------------------------------------------ |
+| `POST` | `/api/games`                 | (none)                               | `201 { roomId, token, mark:"X", game }`       | Create room, become X                      |
+| `POST` | `/api/games/:roomId/join`    | `X-Player-Token` optional (rejoin)   | `200 { roomId, token, mark, rejoined, game }` | Join as O (or rejoin)                      |
+| `GET`  | `/api/games/:roomId`         | `X-Player-Token` optional            | `200 { game }`                                | Current snapshot                           |
+| `POST` | `/api/games/:roomId/moves`   | `X-Player-Token` + `{ "cell": 0-8 }` | `200 { game, move }`                          | Play a move                                |
+| `POST` | `/api/games/:roomId/restart` | `X-Player-Token` (seated player)     | `200 { game }`                                | Reset mid-game or rematch in the same room |
+| `GET`  | `/health`                    | (none)                               | `200 { ok, uptimeSec, rooms }`                | Liveness                                   |
 
 Error codes: `ROOM_NOT_FOUND` 404 · `INVALID_CELL` / `INVALID_REQUEST` 400 · `BAD_TOKEN` 401 · `FORBIDDEN` 403 · `GAME_FULL` / `GAME_NOT_READY` / `NOT_YOUR_TURN` / `CELL_OCCUPIED` / `GAME_ALREADY_FINISHED` 409 · `SERVER_BUSY` 503.
 
 WebSocket: `ws://host/ws`. Client sends `{type:"subscribe", roomId, token?}`; server pushes `{type:"state"|"update", game, reason, viewers}`, `{type:"presence", viewers}`, `{type:"error", code, message}`.
 
 Full schemas, validation order and event contracts: **`docs/LLD.md`**. Components and data flows: **`docs/HLD.md`**.
-
----
-
-## Screenshots (captured from the React app)
-
-| | |
-|---|---|
-| ![Waiting](docs/screenshots/02-waiting.png) Waiting room: invite link + code | ![Invalid move](docs/screenshots/04-invalid-move-toast.png) Server-rejected invalid move shown as a toast |
-| ![Mid game](docs/screenshots/05-midgame.png) Mid-game: turn indicator, match feed, live badge | ![X wins](docs/screenshots/06-result-X-wins.png) Final result overlay |
-| ![Draw](docs/screenshots/08-result-draw.png) Draw | ![Mobile](docs/screenshots/10-game-waiting-mobile.png) Mobile layout |
-| ![Reset confirm](docs/screenshots/11-reset-confirm.png) Reset asks for confirmation | ![X wins](docs/screenshots/06-result-X-wins.png) Strike line across the winning cells |
 
 ---
 
